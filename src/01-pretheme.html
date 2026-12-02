@@ -1,0 +1,35 @@
+<script>
+(function(){try{
+  var v=localStorage.getItem('dash_theme_v1');
+  var m=v?JSON.parse(v):'auto';
+  if(m!=='light'&&m!=='dark'&&m!=='auto') m='auto';
+  var eff = m==='auto' ? ((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light') : m;
+  document.documentElement.setAttribute('data-theme', eff);
+  /* B2 主题包预算（防闪色）：只应用已持久化的派生令牌，不在此重复派生逻辑。
+     仅当包 base 与当前明暗一致才应用；跨 base 由 47-theme-api.js 判定为暂停。
+     顺序刻意在「自定义配色」之前 —— 优先级：基础令牌 < 主题包 < 用户自定义。 */
+  var tp=null;
+  try{ tp=JSON.parse(localStorage.getItem('dash_theme_pack_v1')||'null'); }catch(e2){ tp=null; }
+  if(tp && tp.pack && tp.tokens && tp.pack.base===eff){
+    var rp=document.documentElement.style;
+    for(var tk in tp.tokens){
+      if(Object.prototype.hasOwnProperty.call(tp.tokens,tk) && tk.indexOf('--')===0) rp.setProperty(tk, tp.tokens[tk]);
+    }
+    document.documentElement.setAttribute('data-skin', tp.pack.id);
+  }
+  /* 预算自定义配色（防闪色）：只设锚色，派生项由 39-colors.js 加载后补齐 */
+  var c=localStorage.getItem('dash_colors_v1');
+  if(c){
+    c=JSON.parse(c); var s=c && c[eff];
+    if(s){ var r=document.documentElement.style;
+      if(s.bg){ r.setProperty('--bg', s.bg); }
+      if(s.panel){
+        var ph=String(s.panel).replace('#',''); if(ph.length===3) ph=ph.replace(/./g,function(x){return x+x;});
+        r.setProperty('--panel','rgba('+parseInt(ph.substr(0,2),16)+','+parseInt(ph.substr(2,2),16)+','+parseInt(ph.substr(4,2),16)+','+(eff==='light'?0.74:0.5)+')');
+      }
+      if(s.txt){ r.setProperty('--txt', s.txt); }
+      if(s.gold){ r.setProperty('--gold', s.gold); }
+    }
+  }
+}catch(e){}})();
+</script>

@@ -1,0 +1,216 @@
+  /* ==========================================================================
+     12-polish.css — v1.9.2 交互与 UI 优化层（覆盖式，可整层回退）
+     --------------------------------------------------------------------------
+     设计依据见 项目补齐说明.md / UI交互优化扩展调研.md
+       P2-1 时钟降级（摘要条已移除）  P2-2 primary / secondary 面板分级
+       P2-3 中文标题字距与 uppercase   P2-4 可见辅助文本下限 11px
+       P2-5 渐变裁字双主题统一实色     P2-6 移除面板整块 hover 抬升
+       P1-3 弹层统一 fixed            P1-5 删除按钮常驻
+       N2  触控目标 ≥24px             N4  焦点不被浮层遮挡
+       N5  Toast / live region        N6  表面高程令牌
+       N7  动效令牌 + 减少动效安全项   N9  天气失败态重试
+     约束：只做覆盖，不改 10-theme.css / 11-layout.css 的任何一条既有规则；
+           注释掉 build.js 中本文件的注册即可整层回到 v1.8.0 视觉。
+     ========================================================================== */
+
+  :root{
+    /* P2-4：全站字号令牌单点上调（组件全部引用变量，一处生效） */
+    --fs-2xs:11px; --fs-xs:12px;
+    /* N7：动效时长语义令牌，500ms 为硬上限
+       E2-a 桥接：主题包 tokens.motion 写入 --dur-1/2/3、--ease-1/2，
+       此处以其为来源（缺省回落到基线值），使「契约承诺的动效维度」真正生效。
+       min() 保住 500ms 硬上限，避免 duration=2 时 --dur-3 达 640ms。 */
+    --dur-fast:min(var(--dur-1, 100ms), 500ms);
+    --dur-mid:min(var(--dur-2, 160ms), 500ms);
+    --dur-slow:min(var(--dur-3, 220ms), 500ms);
+    --ease-polish:var(--ease-1, cubic-bezier(0,0,.2,1));
+    /* 入场/强调曲线：契约 easing 的第二条（decelerate），用于入场动画 */
+    --ease-enter:var(--ease-2, cubic-bezier(.2,0,0,1));
+    /* N6：深色表面高程 4 级中的第 2/3 级 + 更高层阴影 */
+    --panel-2:rgba(var(--c-panel-rgb),.74); --panel-3:rgba(var(--c-panel-solid-rgb),.94);
+    --elev-3:0 8px 28px rgba(var(--c-shadow-rgb),.42);
+    --focus-ring:var(--blue);
+  }
+  html[data-theme="light"]{
+    --panel-2:rgba(var(--c-panel-light-rgb),.9); --panel-3:rgba(var(--c-panel-light-solid-rgb),.97);
+    --elev-3:0 8px 24px rgba(var(--c-shadow-light-rgb),.22);
+  }
+
+  /* ---------- E2-a：动效令牌真正落到组件（入场动画读 --dur-slow / --ease-enter）
+     rmIn 原为 .22s ease，--dur-slow 基线即 220ms，缺省零视觉变化 ---------- */
+  .rm-card{animation-duration:var(--dur-slow);animation-timing-function:var(--ease-enter)}
+
+  /* ---------- N9：天气失败态重试（v1.9.1 由摘要条迁入天气面板，默认隐藏） ---------- */
+  .w-retry{
+    display:block;margin:6px 0 0;border:1px solid var(--line2);background:var(--f3);
+    color:var(--blue);border-radius:var(--r-xs);padding:3px 10px;font-size:var(--fs-xs);
+    font-family:inherit;cursor:pointer;min-height:24px
+  }
+  .w-retry[hidden]{display:none}
+  .w-retry:hover{background:var(--f5)}
+
+  /* ---------- P2-1：时钟由最大视觉元素降为次级 ---------- */
+  #clock{font-size:clamp(30px,3.2vw,36px);text-shadow:none;opacity:.9;letter-spacing:1px}
+  #clock .cs{font-size:.5em}
+  .brand-title{letter-spacing:1px}
+  .clock-sub,.brand-sub{letter-spacing:1px}
+
+  /* ---------- P2-6 / P3-2：不再整块抬升，模糊降级，过渡令牌化 ---------- */
+  .panel{
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    transition:border-color var(--dur-slow) var(--ease-polish),background .3s ease
+  }
+  .panel:hover{box-shadow:var(--elev-1);border-color:var(--line2)}
+
+  /* ---------- P2-2：面板主次分级（一级：天气 / 日历排班） ---------- */
+  .panel[data-panel="weather"],.panel[data-panel="calendar"]{
+    background:var(--panel-2);border-color:var(--line2);box-shadow:var(--elev-3)
+  }
+  .panel[data-panel="weather"] .panel-h,.panel[data-panel="calendar"] .panel-h{color:var(--txt)}
+  .panel[data-panel="almanac"],.panel[data-panel="memo"],.panel[data-panel="terms"]{background:var(--panel)}
+
+  /* ---------- P2-3：中文标题去 uppercase，字距 3px → 1px ---------- */
+  .panel-h,.cfg-sec{letter-spacing:1px;text-transform:none}
+  .panel-h{font-size:var(--fs-md);font-weight:700}
+
+  /* ---------- P2-5：渐变裁字统一为令牌实色，双主题同构 ---------- */
+  .lunar-day,.tc-name{
+    background:none !important;-webkit-text-fill-color:currentColor !important;color:var(--gold)
+  }
+  .tc-name{color:var(--teal)}
+
+  /* ---------- P1-5 / N2：删除入口常驻低对比 + 触控目标下限 ---------- */
+  button{min-height:24px}
+  .memo-item .dl{
+    opacity:.55;border:0;background:transparent;font-family:inherit;cursor:pointer;
+    transition:opacity var(--dur-fast) var(--ease-polish),background var(--dur-fast) var(--ease-polish)
+  }
+  .memo-item .dl:hover,.memo-item .dl:focus-visible{opacity:1;background:var(--f4);color:var(--bad)}
+  .memo-empty{font-size:var(--fs-sm);color:var(--dim2);padding:10px 2px;line-height:1.7}
+  .memo-empty button{
+    border:1px solid var(--line2);background:var(--f2);color:var(--blue);
+    border-radius:var(--r-xs);padding:2px 8px;font-size:var(--fs-2xs);font-family:inherit;cursor:pointer
+  }
+  .memo-empty button:hover{background:var(--f5)}
+
+  /* ---------- N4：焦点环统一，焦点元素滚动避让，避免被固定浮层遮挡 ---------- */
+  :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+  button,input,select,[tabindex]{scroll-margin-top:96px}
+  /* P1-1：排班入口由裸 div 改为原生 button，补齐按钮默认样式差异 */
+  .shift-head{width:100%;font-family:inherit;text-align:left;color:var(--dim)}
+
+  /* ---------- P1-3：三套弹层统一视口定位（原 absolute 随页面滚动错位） ---------- */
+  .cfg-pop,.sign-pop{
+    position:fixed;top:76px;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);
+    overflow:auto;z-index:74;background:var(--panel-3);box-shadow:var(--elev-3)
+  }
+  .cfg-pop{right:clamp(12px,2.4vw,30px)}
+  .sign-pop{left:clamp(12px,2.4vw,30px)}
+  .rm-pop{background:var(--panel-3);box-shadow:var(--elev-3)}
+
+  /* ---------- P1-8 / N4：提醒浮层移右下，避开右上焦点区 ---------- */
+  .rm-stack{
+    top:auto;bottom:18px;right:clamp(12px,2.4vw,30px);
+    width:min(320px,calc(100vw - 24px));max-height:52vh;z-index:70
+  }
+  .rm-card.rm-folded{display:none}
+  .rm-fold-btn{
+    pointer-events:auto;align-self:flex-end;border:1px solid var(--line2);background:var(--panel-3);
+    color:var(--dim);border-radius:var(--r-sm);padding:3px 10px;font-size:var(--fs-xs);
+    font-family:inherit;cursor:pointer
+  }
+  .rm-fold-btn:hover{color:var(--txt);border-color:var(--gold)}
+
+  /* ---------- N5：统一 Toast 宿主（polite），含撤销的 Toast 不抢焦点 ---------- */
+  .toast-host{
+    position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;
+    display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none
+  }
+  .toast{
+    pointer-events:auto;display:flex;align-items:center;gap:12px;
+    background:var(--panel-3);color:var(--txt);border:1px solid var(--line2);
+    border-radius:var(--r-md);padding:9px 12px;box-shadow:var(--elev-3);
+    font-size:var(--fs-sm);max-width:min(92vw,460px);line-height:1.5
+  }
+  .toast .t-msg{flex:1;min-width:0}
+  .toast button{border:0;background:transparent;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .toast .t-undo{color:var(--blue);font-weight:700;font-size:var(--fs-sm);padding:2px 4px}
+  .toast .t-close{color:var(--dim);font-size:var(--fs-lg);padding:0 2px}
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0
+  }
+
+  /* ---------- N1：命令面板 ---------- */
+  .cmd-pal{
+    position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:95;
+    width:min(92vw,420px);background:var(--panel-3);border:1px solid var(--line2);
+    border-radius:var(--r-lg);box-shadow:var(--elev-3);padding:12px
+  }
+  .cmd-h{display:flex;align-items:baseline;justify-content:space-between;font-size:var(--fs-md);font-weight:700;margin-bottom:9px}
+  .cmd-h span{font-size:var(--fs-2xs);color:var(--dim2);font-weight:400}
+  .cmd-input{
+    width:100%;background:var(--f3);border:1px solid var(--line2);border-radius:var(--r-sm);
+    padding:8px 10px;color:var(--txt);font-size:var(--fs-md);font-family:inherit;outline:none
+  }
+  .cmd-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(var(--c-blue-rgb),.14)}
+  .cmd-list{margin-top:9px;max-height:min(46vh,320px);overflow:auto}
+  .cmd-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 9px;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--dim);cursor:pointer
+  }
+  .cmd-item.on,.cmd-item:hover{background:var(--f4);color:var(--txt)}
+  .cmd-item kbd{
+    font-family:var(--mono);font-size:var(--fs-2xs);background:var(--f2);
+    border:1px solid var(--line);border-radius:var(--r-xs);padding:1px 6px;color:var(--dim2)
+  }
+  .cmd-tip{margin-top:8px;font-size:var(--fs-2xs);color:var(--dim2);line-height:1.6}
+
+  /* ---------- N7：减少动效下移除无限动画（禁止压成 .01ms 形成高频闪烁） ---------- */
+  @media (prefers-reduced-motion:reduce){
+    .memo-item .rm.rm-due,.rm-card,.cal-cell.flash{
+      animation-name:none !important;animation-duration:0s !important;opacity:1 !important
+    }
+    #fx{display:none !important}
+    .panel,.topbar,.rm-card,.toast{transition:none !important}
+  }
+  html[data-reduced="on"] .memo-item .rm.rm-due,
+  html[data-reduced="on"] .rm-card{
+    animation-name:none !important;animation-duration:0s !important;opacity:1 !important
+  }
+  html[data-reduced="on"] #fx{display:none !important}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:560px){
+    .cmd-pal{top:8%;width:min(94vw,420px)}
+  }
+
+  /* ---------- B2：主题包装饰层（位于 body 背景之上、内容之下，不接管指针） ----------
+     v1.14.2 修复：原 z-index:-1 会落到 body 不透明渐变背景之下，导致包内装饰与位图
+     纹理实机完全不可见。改为 0（与 #fx 同层、DOM 顺序在 #fx 之后故盖过粒子），
+     内容层 .topbar/.grid/.foot 为 z-index:1 仍在其上，不遮挡交互与阅读。 */
+  .theme-decor{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;overflow:hidden}
+  .theme-decor svg{position:absolute;width:22px;height:22px;color:var(--gold);opacity:.5}
+  .theme-decor svg:nth-of-type(1){top:76px;left:20px}
+  .theme-decor svg:nth-of-type(2){top:76px;right:20px;transform:scaleX(-1)}
+  .theme-decor svg:nth-of-type(3){bottom:24px;left:20px;transform:scaleY(-1)}
+  .theme-decor svg:nth-of-type(4){bottom:24px;right:20px;transform:scale(-1,-1)}
+  .theme-decor svg:nth-of-type(n+5){display:none}
+
+  /* ---------- B2：设置弹层「主题包」区 ---------- */
+  .theme-pack{display:flex;flex-direction:column;gap:5px;margin:2px 0 4px}
+  .tp-state{font-size:var(--fs-xs);color:var(--dim);line-height:1.6}
+  .tp-state.on{color:var(--teal)}
+  .tp-state.paused{color:var(--warn)}
+  .tp-state.bad{color:var(--bad)}
+  .tp-meta{font-size:var(--fs-2xs);color:var(--dim2);line-height:1.6}
+  .tp-meta[hidden]{display:none}
+  .tp-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .tp-actions button{
+    display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:3px 10px;
+    border:1px solid var(--line2);border-radius:var(--r-xs);background:var(--f3);color:var(--txt);
+    font-family:inherit;font-size:var(--fs-xs);cursor:pointer
+  }
+  .tp-actions button:hover:not([disabled]){background:var(--f5)}
+  .tp-actions button[disabled]{opacity:.45;cursor:default}
+  .tp-hint{font-size:var(--fs-2xs);color:var(--dim2);line-height:1.6}

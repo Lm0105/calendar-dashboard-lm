@@ -1,0 +1,157 @@
+  /* ==========================================================================
+     主题令牌（10-theme.css）
+     · 颜色 + 设计令牌（字号/间距/圆角/层级/语义色）——全站唯一来源
+     · 子技能改配色/字号/圆角只动本文件；组件样式一律引用变量
+     ========================================================================== */
+
+  /* ===== 深色（默认） ===== */
+  :root{
+    color-scheme:dark;
+    --bg:#0a0d13; --bg2:#0d1119; --panel:rgba(14,19,30,.5);
+    --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.12);
+    --txt:#e7eaf1; --dim:#8b93a6; --dim2:#7a8396;      /* dim2 提亮以达 AA（原 #5f6779 仅 3.43:1）*/
+    --gold:#d9a441; --gold2:#f0c674; --blue:#5aa9e6; --teal:#4fd1c5;
+    --red:var(--bad); --green:var(--good); --violet:#9d8cf5;   /* 别名：语义红绿单一路径走 --bad/--good（E2-c） */
+    --f0:rgba(255,255,255,.022); --f1:rgba(255,255,255,.03); --f2:rgba(255,255,255,.04);
+    --f3:rgba(255,255,255,.05); --f4:rgba(255,255,255,.06); --f5:rgba(255,255,255,.08);
+    --sheen:rgba(255,255,255,.14); --shadow:rgba(0,0,0,.28);
+    --glow1:rgba(90,169,230,.10); --glow2:rgba(217,164,65,.08);
+    --clockglow:rgba(90,169,230,.35);
+
+    /* ---- 语义色（组件禁止再写死 rgba/hex）---- */
+    --good:#7ec699; --bad:#e06c75; --warn:#e6a94c; --info:#5aa9e6;
+    --good-tint:rgba(126,198,153,.14); --good-line:rgba(126,198,153,.4);
+    --bad-tint:rgba(224,108,117,.14); --bad-line:rgba(224,108,117,.4);
+    /* 班次：--sh-* 为实色（按钮实底/图例点，配深色文字）；--sh-*-ink 为描边徽章的描边+文字色（A 案） */
+    --sh-zao:#e6a94c; --sh-wan:#8c8ff2; --sh-xiu:#8fa6b6;
+    --sh-zao-ink:#e6a94c; --sh-wan-ink:#8c8ff2; --sh-xiu-ink:#8fa6b6;   /* 深底上实色本身即 6.4~8.9:1 */
+
+    /* 手写签名墨色（模块：38-signature.js）——深色主题用暖米白 */
+    --sign-ink:#e0d8c6;
+
+    /* ---- 设计令牌 · 字号 ---- */
+    --fs-2xs:10px; --fs-xs:11px; --fs-sm:12px; --fs-md:13px; --fs-base:14px; --fs-lg:16px; --fs-xl:19px;
+    --fs-d1:22px; --fs-d2:26px; --fs-d3:32px; --fs-d4:38px; --fs-d5:46px;
+
+    /* ---- 设计令牌 · 间距 ---- */
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px;
+
+    /* ---- 设计令牌 · 圆角 ---- */
+    --r-xs:6px; --r-sm:8px; --r-md:10px; --r-lg:12px; --r-xl:14px;
+    --r:var(--r-xl, 14px);                      /* 兼容旧引用；--r-xl 为唯一真源（E2-b） */
+
+    /* ---- 设计令牌 · 层级 ---- */
+    --elev-1:0 3px 14px var(--shadow);
+    --elev-2:0 10px 34px var(--shadow);
+
+    /* ---- 可替换主题色板 · RGB 三元组（B1 令牌化收口）--------------------
+       组件一律写 rgba(var(--c-*-rgb), α)，α 保留在组件侧；主题包只需覆盖
+       下列令牌即可整体换色，无需改任何组件规则。
+       dark / light 刻意同值 = 改造前实测渲染值，保证零视觉变化；
+       浅色补丁专用令牌（--c-warm-rgb / --c-teal-deep-rgb）另行固定。    */
+    --c-gold-rgb:217,164,65;
+    --c-blue-rgb:90,169,230;
+    --c-teal-rgb:79,209,197;
+    --c-red-rgb:224,108,117;
+    --c-warm-rgb:168,120,29;
+    --c-teal-deep-rgb:12,125,114;
+    --c-panel-rgb:24,32,45;
+    --c-panel-solid-rgb:30,40,54;
+    --c-panel-light-rgb:255,253,246;
+    --c-panel-light-solid-rgb:255,254,250;
+    --c-shadow-rgb:0,0,0;
+    --c-shadow-light-rgb:120,100,68;
+    --c-neutral-rgb:102,102,102;
+    --c-on-accent-rgb:10,13,19;
+
+    /* ---- 背景粒子色板（30-fx.js 经 CSSOM 读取；浅色变体在下方覆盖） ---- */
+    --fx-rain-rgb:170,208,246;
+    --fx-flash-rgb:205,225,255;
+    --fx-snow-rgb:240,246,255;
+    --fx-fog-rgb:214,226,240;
+    --fx-cloud-night-rgb:135,156,190;
+    --fx-cloud-day-rgb:180,197,218;
+    --fx-star-night-rgb:240,246,255;
+    --fx-star-day-rgb:255,238,196;
+
+    --mono:"SF Mono","JetBrains Mono","Roboto Mono",ui-monospace,Consolas,monospace;
+  }
+
+  /* ===== 浅色（米黄护眼） ===== */
+  html[data-theme="light"]{
+    color-scheme:light;
+    --bg:#f7f1e3; --bg2:#efe5d0; --panel:rgba(255,251,243,.74);
+    --line:rgba(96,78,48,.13); --line2:rgba(96,78,48,.22);
+    --txt:#3b3325; --dim:#766a51; --dim2:#7a6c52;      /* 对比度修正：#766a51=4.72:1，#7a6c52=4.55:1 */
+    --gold:#a8781d; --gold2:#8a6210; --blue:#3a6ea8; --teal:#0c7d72;
+    --red:var(--bad); --green:var(--good); --violet:#6a5ac9;
+    --f0:rgba(96,78,48,.04); --f1:rgba(96,78,48,.05); --f2:rgba(96,78,48,.065);
+    --f3:rgba(96,78,48,.08); --f4:rgba(96,78,48,.095); --f5:rgba(96,78,48,.115);
+    --sheen:rgba(96,78,48,.14); --shadow:rgba(120,100,68,.18);
+    --glow1:rgba(206,176,116,.22); --glow2:rgba(214,172,92,.18);
+    --clockglow:rgba(168,126,52,.16);
+
+    /* 语义色（文本用途按 4.5:1 校准；班次实色沿用深色值以配深字） */
+    --good:#357748; --bad:#b8404a; --warn:#a8781d; --info:#3a6ea8;
+    --good-tint:rgba(53,119,72,.12); --good-line:rgba(53,119,72,.38);
+    --bad-tint:rgba(184,64,74,.12); --bad-line:rgba(184,64,74,.38);
+    /* A 案：班次描边徽章需在米底可读——实色 #e6a94c 仅 1.7:1，故另设 ink（≥4.5:1，今日格上亦 ≥5:1） */
+    --sh-zao-ink:#7d5109; --sh-wan-ink:#4a4fc4; --sh-xiu-ink:#3f5464;
+
+    /* 手写签名墨色（浅色主题用墨黑，贴近真实蘸墨落款） */
+    --sign-ink:#2e2a24;
+    /* 粒子色板浅色变体（30-fx.js 按 data-theme 自动重读） */
+    --fx-rain-rgb:122,116,104;
+    --fx-flash-rgb:150,142,122;
+    --fx-snow-rgb:140,131,112;
+    --fx-fog-rgb:156,146,126;
+    --fx-cloud-night-rgb:112,104,88;
+    --fx-cloud-day-rgb:154,144,124;
+    --fx-star-night-rgb:84,74,58;
+    --fx-star-day-rgb:190,148,56;
+
+  }
+  html[data-theme="light"] .loc-edit,
+  html[data-theme="light"] .nav-today{background:rgba(var(--c-warm-rgb),.12);border-color:rgba(var(--c-warm-rgb),.4);color:var(--gold2)}
+  html[data-theme="light"] .loc-edit:hover,
+  html[data-theme="light"] .nav-today:hover{background:rgba(var(--c-warm-rgb),.22)}
+  html[data-theme="light"] .nav-btn:hover{background:rgba(var(--c-warm-rgb),.16);border-color:rgba(var(--c-warm-rgb),.45)}
+  html[data-theme="light"] .seg-btn.active{background:rgba(var(--c-warm-rgb),.24)}
+  html[data-theme="light"] .theme-switch button.active{background:rgba(var(--c-warm-rgb),.26)}
+  html[data-theme="light"] .term-badge{background:rgba(var(--c-teal-deep-rgb),.12);border-color:rgba(var(--c-teal-deep-rgb),.38)}
+  html[data-theme="light"] .loc-search input:focus,
+  html[data-theme="light"] .memo-add input:focus{box-shadow:0 0 0 3px rgba(var(--c-warm-rgb),.14)}
+
+  /* A5：浅色下渐变裁字对比不足 → 改实色（保留色相层级） */
+  html[data-theme="light"] .lunar-day,
+  html[data-theme="light"] .tc-name{background:none;-webkit-text-fill-color:currentColor;color:var(--txt)}
+  html[data-theme="light"] .lunar-day{color:var(--gold2)}
+  html[data-theme="light"] .tc-name{color:var(--teal)}
+
+  /* 基础重置 */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, var(--glow1), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, var(--glow2), transparent 55%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,"Segoe UI",sans-serif;
+    font-size:var(--fs-base); line-height:1.5; letter-spacing:.2px;
+    -webkit-font-smoothing:antialiased;
+    padding:18px clamp(12px,2.4vw,30px) 30px;
+    min-height:100%;
+    transition:background .35s ease,color .25s ease;
+  }
+  /* A4：面板内数字统一等宽，消除刷新跳动 */
+  .num,.panel{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+  /* ---------- 背景粒子 ---------- */
+  #fx{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;opacity:1}
+  .topbar,.grid,.foot{position:relative;z-index:1}
+
+  /* B7：尊重"减少动效"偏好（仅 UI 过渡；不影响 canvas 粒子，粒子按天气照常运行） */
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  }
